@@ -2,21 +2,6 @@
 
 A production-ready Bash scripting project for monitoring Linux systems with disk alerts and performance reports.
 
-## Project Structure
-
-```
-linux-system-monitoring/
-├── config/
-│   └── threshold.conf       # Configuration settings
-├── scripts/
-│   ├── logger.sh          # Logging system
-│   ├── utils.sh           # Utility functions
-│   ├── disk_alert.sh     # Disk usage monitoring
-│   ├── system_report.sh  # System performance reports
-│   └── monitor.sh        # Main control script
-└── README.md              # This file
-```
-
 ## Features
 
 - **Disk Usage Alerts** - Monitor partitions and send alerts when threshold exceeded
@@ -26,33 +11,38 @@ linux-system-monitoring/
 - **Dry-Run Mode** - Test scripts without making changes
 - **Debug Mode** - Detailed output for troubleshooting
 
-## Requirements
+## Prerequisites
 
-- Linux (Ubuntu 22.04+)
+- Linux server (Ubuntu 22.04+) or WSL
+- Git
 - Bash 4.0+
 - sysstat (for sar)
 - curl (for webhooks)
 
-## Quick Start
+## Clone & Run
 
-### 1. Install Dependencies
+### 1. Clone the Project
+
+```bash
+git clone https://github.com/nguyendodary/linux-system-monitoring.git
+cd linux-system-monitoring
+```
+
+### 2. Install Dependencies (Linux/WSL)
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y sysstat curl
 ```
 
-### 2. Setup
+### 3. Setup Permissions & Directories
 
 ```bash
-cd /path/to/linux-system-monitoring
-sudo chmod +x scripts/*.sh
-
-# Create required directories
+chmod +x scripts/*.sh
 sudo mkdir -p /var/log/monitoring /var/log/reports /var/run
 ```
 
-### 3. Configure
+### 4. Configure (Optional)
 
 Edit `config/threshold.conf`:
 
@@ -62,7 +52,7 @@ WEBHOOK_URL=""                 # Slack webhook URL
 ENABLE_SLACK_ALERTS=false      # Enable/disable Slack
 ```
 
-### 4. Run
+### 5. Run
 
 ```bash
 # Check system status
@@ -78,9 +68,7 @@ sudo ./scripts/system_report.sh
 sudo ./scripts/monitor.sh all
 ```
 
-## Usage
-
-### Commands
+## Commands
 
 | Command | Description |
 |---------|-------------|
@@ -89,7 +77,7 @@ sudo ./scripts/monitor.sh all
 | `monitor.sh report` | Generate report |
 | `monitor.sh all` | Run all checks |
 
-### Options
+## Options
 
 | Option | Description |
 |--------|-------------|
@@ -98,7 +86,7 @@ sudo ./scripts/monitor.sh all
 | `--threshold N` | Set disk threshold (1-100) |
 | `--help` | Show help |
 
-### Examples
+## Examples
 
 ```bash
 # Dry-run disk check
@@ -111,37 +99,50 @@ sudo ./scripts/monitor.sh all
 ./scripts/system_report.sh
 ```
 
-## Configuration
-
-Edit `config/threshold.conf`:
-
-```bash
-# Disk Alert
-DISK_THRESHOLD=80
-EXCLUDE_FS="tmpfs|devtmpfs|squashfs|overlay"
-EXCLUDE_MOUNT="/snap|/run|/dev"
-
-# Report Settings
-REPORT_DIR="/var/log/reports"
-REPORT_RETENTION_DAYS=30
-
-# Logging
-LOG_DIR="/var/log/monitoring"
-LOG_LEVEL="INFO"
-
-# Slack
-WEBHOOK_URL="https://hooks.slack.com/services/xxx/yyy/zzz"
-ENABLE_SLACK_ALERTS=true
-```
-
 ## Cron Jobs
 
 ```bash
 # Disk check every 15 minutes
-*/15 * * * * /path/to/scripts/disk_alert.sh >> /var/log/monitoring/cron.log 2>&1
+*/15 * * * * /path/to/linux-system-monitoring/scripts/disk_alert.sh >> /var/log/monitoring/cron.log 2>&1
 
 # Report every hour
-0 * * * * /path/to/scripts/system_report.sh >> /var/log/monitoring/cron.log 2>&1
+0 * * * * /path/to/linux-system-monitoring/scripts/system_report.sh >> /var/log/monitoring/cron.log 2>&1
+```
+
+## Windows Users
+
+### Option 1: WSL (Recommended)
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Then in Ubuntu terminal:
+```bash
+cd /mnt/c/Users/.../linux-system-monitoring
+chmod +x scripts/*.sh
+./scripts/monitor.sh status
+```
+
+### Option 2: Docker
+
+```powershell
+docker run --rm -v "C:\path\to\project:/project" ubuntu bash -c "chmod +x /project/scripts/*.sh && /project/scripts/monitor.sh all"
+```
+
+## Project Structure
+
+```
+linux-system-monitoring/
+├── config/
+│   └── threshold.conf       # Configuration settings
+├── scripts/
+│   ├── logger.sh          # Logging system
+│   ├── utils.sh           # Utility functions
+│   ├── disk_alert.sh     # Disk usage monitoring
+│   ├── system_report.sh  # System performance reports
+│   └── monitor.sh        # Main control script
+└── README.md              # This file
 ```
 
 ## Log Files
